@@ -1,8 +1,9 @@
 package POO.Practiques.PE802_Joc_RPG;
+
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
-import static POO.Practiques.PE8_Joc_RPG.joc.*;
+import static POO.Practiques.PE802_Joc_RPG.joc.*;
 
 public class combat {
     private personatge jugador1;
@@ -39,7 +40,7 @@ public class combat {
             executarTorn(atacant, defensor);
             torn++;
         }
-        
+
         System.out.println(VERDE + "Guanyador: " + getGuanyador().getNom() + RESET);
     }
 
@@ -59,17 +60,24 @@ public class combat {
         if (ataca) {
             atacant.setDefensant(false);
             int dany = atacant.atacar();
+            String racaDefensor = defensor.getRaca();
 
             if (defensor.esquivar()) {
                 System.out.println(VERDE + defensor.getNom() + " ha esquivat l'atac!" + RESET);
             } else {
                 if (defensor.isDefensant()) {
-                    dany = dany / 2;
-                    System.out.println(AMARILLO + defensor.getNom() + " es defensa i redueix el dany a la meitat!" + RESET);
+                    if (racaDefensor.equalsIgnoreCase("nans")) {
+                        dany = dany / 3;
+                    } else {
+                        dany = dany / 2;
+                    }
+                    System.out.println(
+                            AMARILLO + defensor.getNom() + " es defensa i redueix el dany!" + RESET);
                 }
                 defensor.setSalut(defensor.getSalut() - dany);
                 System.out.println(ROJO + atacant.getNom() + " fa " + dany + " de dany a " + defensor.getNom() + RESET);
-                System.out.println(CIAN + "HP de " + defensor.getNom() + ": " + defensor.getSalut() + "/" + defensor.getSalutMax() + RESET);
+                System.out.println(CIAN + "HP de " + defensor.getNom() + ": " + defensor.getSalut() + "/"
+                        + defensor.getSalutMax() + RESET);
             }
             defensor.setDefensant(false);
         } else {
@@ -77,7 +85,6 @@ public class combat {
             System.out.println(AZUL + atacant.getNom() + " es posa en postura defensiva." + RESET);
         }
 
-        // Mostrar estat després de l'acció (abans de regenerar)
         mostrarEstat();
 
         atacant.regenerarVida();
@@ -94,14 +101,21 @@ public class combat {
             try {
                 int opcio = scanner.nextInt();
                 scanner.nextLine();
-                if (opcio == 1) {
-                    ataca = true;
-                    valid = true;
-                } else if (opcio == 2) {
-                    ataca = false;
-                    valid = true;
-                } else {
-                    System.out.println(ROJO + "Introdueix 1 o 2:" + RESET);
+                switch (opcio) {
+                    case 1: {
+                        ataca = true;
+                        valid = true;
+                        break;
+                    }
+                    case 2: {
+                        ataca = false;
+                        valid = true;
+                        break;
+                    }
+                    default: {
+                        System.out.println(ROJO + "Introdueix 1 o 2:" + RESET);
+                        break;
+                    }
                 }
             } catch (InputMismatchException e) {
                 scanner.nextLine();
@@ -110,6 +124,7 @@ public class combat {
         }
         return ataca;
     }
+
     private void canviarArma(personatge jugador) {
         System.out.println(AZUL + "Armes disponibles:" + RESET);
         for (int i = 0; i < jugador.getInventariArmes().size(); i++) {
@@ -137,7 +152,8 @@ public class combat {
             }
         }
     }
-public void mostrarEstat() {
+
+    public void mostrarEstat() {
         System.out.println(CIAN + jugador1.resumCombat() + RESET);
         System.out.println(CIAN + jugador2.resumCombat() + RESET);
     }
@@ -167,5 +183,3 @@ public void mostrarEstat() {
         return "Combat{Jugador 1='" + jugador1 + "', Jugador 2='" + jugador2 + "', Torn=" + torn + "}";
     }
 }
-
-

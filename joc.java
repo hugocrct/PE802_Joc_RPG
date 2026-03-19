@@ -1,4 +1,4 @@
-package POO.Practiques.PE8_Joc_RPG;
+package POO.Practiques.PE802_Joc_RPG;
 
 import java.util.ArrayList;
 import java.util.InputMismatchException;
@@ -9,14 +9,14 @@ public class joc {
     // ─────────────────────────────────────────────
     // COLORS
     // ─────────────────────────────────────────────
-    public static final String RESET = "\u001B[0m";
-    public static final String ROJO = "\u001B[31m";
-    public static final String VERDE = "\u001B[32m";
+    public static final String RESET    = "\u001B[0m";
+    public static final String ROJO     = "\u001B[31m";
+    public static final String VERDE    = "\u001B[32m";
     public static final String AMARILLO = "\u001B[33m";
-    public static final String AZUL = "\u001B[34m";
-    public static final String MORADO = "\u001B[35m";
-    public static final String CIAN = "\u001B[36m";
-    public static final String BLANCO = "\u001B[37m";
+    public static final String AZUL     = "\u001B[34m";
+    public static final String MORADO   = "\u001B[35m";
+    public static final String CIAN     = "\u001B[36m";
+    public static final String BLANCO   = "\u001B[37m";
 
     private final Scanner scanner = new Scanner(System.in);
     private final ArrayList<arma> armesBase = crearArmesBase();
@@ -41,15 +41,31 @@ public class joc {
             int opcio = llegirOpcio();
 
             switch (opcio) {
-                case 1 -> crearPersonatgesManual(personatges);
-                case 2 -> crearPersonatgesAutomatic(personatges);
-                case 3 -> llistarPersonatges(personatges);
-                case 4 -> iniciarCombat(personatges);
-                case 5 -> {
+                case 1: {
+                    crearPersonatgesManual(personatges);
+                    break;
+                }
+                case 2: {
+                    crearPersonatgesAutomatic(personatges);
+                    break;
+                }
+                case 3: {
+                    llistarPersonatges(personatges);
+                    break;
+                }
+                case 4: {
+                    iniciarCombat(personatges);
+                    break;
+                }
+                case 5: {
                     System.out.println(AMARILLO + "Sortint del joc..." + RESET);
                     sortir = true;
+                    break;
                 }
-                default -> System.out.println(ROJO + "Valor fora de rang, torna a provar-ho!" + RESET);
+                default: {
+                    System.out.println(ROJO + "Valor fora de rang, torna a provar-ho!" + RESET);
+                    break;
+                }
             }
         }
     }
@@ -93,11 +109,12 @@ public class joc {
         System.out.println(AMARILLO + "Creant Jugador " + numero + RESET);
         String nom = llegirNom();
         int edat = llegirEdat();
-        String raca = llegirRaca();
         int[] stats = generarStatsAleatoris();
         int torpesa = generarTorpesaAleatoria();
-        personatge nou = new personatge(nom, edat, raca,
-                stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], torpesa);
+        // raca estén personatge: creem directament un objecte raca amb stats aleatoris
+        // i li demanem la raça, que aplica els bonus i queda enregistrada al propi objecte.
+        raca nou = new raca(nom, edat, stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], torpesa, "desconeguda");
+        nou.llegirRaca();
         omplirInventariAutomatic(nou);
         personatges.add(nou);
         System.out.println(VERDE + "Personatge creat automaticament!" + RESET);
@@ -106,12 +123,13 @@ public class joc {
     private void crearJugadorManual(ArrayList<personatge> personatges) {
         String nom = llegirNom();
         int edat = llegirEdat();
-        String raca = llegirRaca();
         int[] stats = llegirStats();
         int torpesa = llegirTorpesa();
-
-        personatge nou = new personatge(nom, edat, raca,
-                stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], torpesa);
+        // raca estén personatge: creem directament un objecte raca amb els stats introduïts
+        // i li demanem la raça, que aplica els bonus i queda enregistrada al propi objecte.
+        raca nou = new raca(nom, edat,
+                stats[0], stats[1], stats[2], stats[3], stats[4], stats[5], torpesa, "desconeguda");
+        nou.llegirRaca();
         omplirInventari(nou);
         personatges.add(nou);
         System.out.println(VERDE + "Personatge creat correctament!" + RESET);
@@ -126,16 +144,11 @@ public class joc {
         String nom = "";
         boolean valid = false;
         while (!valid) {
-            try {
-                nom = scanner.nextLine().trim();
-                if (esNomValid(nom)) {
-                    valid = true;
-                } else {
-                    System.out.print(ROJO + "El nom no pot estar buit ni ser numeric: " + RESET);
-                }
-            } catch (InputMismatchException e) {
-                entradaInvalida();
-                scanner.nextLine();
+            nom = scanner.nextLine().trim();
+            if (esNomValid(nom)) {
+                valid = true;
+            } else {
+                System.out.print(ROJO + "El nom no pot estar buit ni ser numeric: " + RESET);
             }
         }
         return nom;
@@ -162,38 +175,16 @@ public class joc {
         return edat;
     }
 
-    private String llegirRaca() {
-        String raca = "";
-        boolean valid = false;
-        while (!valid) {
-            System.out.print(AMARILLO + "Introdueix la raça (humans, elfs, orcs, nans): " + RESET);
-            raca = scanner.nextLine().trim().toLowerCase();
-            if (racaValida(raca)) {
-                valid = true;
-            } else {
-                System.out.println(ROJO + "Raça no vàlida." + RESET);
-            }
-        }
-        return raca;
-    }
-
-    private boolean racaValida(String raca) {
-        return raca.equals("humans") || raca.equals("elfs")
-                || raca.equals("orcs") || raca.equals("nans");
-    }
-
     private boolean esNomValid(String nom) {
         if (nom.isEmpty()) {
             return false;
         }
-        boolean totsDigits = true;
         for (int i = 0; i < nom.length(); i++) {
             if (!Character.isDigit(nom.charAt(i))) {
-                totsDigits = false;
-                break;
+                return true;
             }
         }
-        return !totsDigits;
+        return false;
     }
 
     private int[] llegirStats() {
@@ -210,7 +201,6 @@ public class joc {
             for (int i = 0; i < 6; i++) {
                 suma += stats[i];
             }
-
             if (suma == 60) {
                 puntsCorrectes = true;
             } else {
@@ -246,6 +236,7 @@ public class joc {
         }
         return valor;
     }
+
     // ─────────────────────────────────────────────
     // LLISTAT I COMBAT
     // ─────────────────────────────────────────────
@@ -291,10 +282,6 @@ public class joc {
     // UTILITATS
     // ─────────────────────────────────────────────
 
-    private boolean personatgesComplets(ArrayList<personatge> personatges) {
-        return personatges.size() >= 2;
-    }
-
     private int generarTorpesaAleatoria() {
         return (int) (Math.random() * 11);
     }
@@ -335,10 +322,10 @@ public class joc {
     private ArrayList<arma> crearArmesBase() {
         ArrayList<arma> armes = new ArrayList<>();
         armes.add(new arma("Espasa curta", "Espasa", 15, false));
-        armes.add(new arma("Destral", "Destral", 20, false));
-        armes.add(new arma("Arc llarg", "Arc", 18, false));
-        armes.add(new arma("Daga", "Daga", 10, false));
-        armes.add(new arma("Bastó màgic", "Bastó", 25, true));
+        armes.add(new arma("Destral",      "Destral", 20, false));
+        armes.add(new arma("Arc llarg",    "Arc",     18, false));
+        armes.add(new arma("Daga",         "Daga",    10, false));
+        armes.add(new arma("Bastó màgic",  "Bastó",   25, true));
         return armes;
     }
 
@@ -394,6 +381,7 @@ public class joc {
             }
         }
     }
+
     private void entradaInvalida() {
         System.out.println(ROJO + "Valor invàlid, torna-ho a intentar." + RESET);
     }
